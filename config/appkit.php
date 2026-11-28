@@ -38,7 +38,7 @@ return [
     */
 
     'video' => [
-        'driver' => 'webview',
+        'driver' => env('APPKIT_VIDEO_DRIVER', 'webview'),
     ],
 
 ];
