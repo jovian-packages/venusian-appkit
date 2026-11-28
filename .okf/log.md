@@ -1,5 +1,9 @@
 # Log
 
+## 2026-11-28
+
+* **Version**: 0.11.3 in composer.json, with ext-appkit `^0.11.3`; nothing else changed.
+
 ## 2026-11-27
 
 * **Update**: [UI primitives](/architecture/ui-primitives.md), [Video](/design/video.md): the `avkit` video driver (`src/Video/Avkit/`) on jovian/venusian-avkit (a `suggest`, checked when the driver is made). Every video case runs on both drivers. 315 tests on NTS and ZTS.
