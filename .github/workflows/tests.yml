@@ -39,15 +39,18 @@ jobs:
           php -r 'if ((int) PHP_ZTS !== (int) getenv("PHP_ZTS")) { fwrite(STDERR, "PHP ".PHP_VERSION." is ".(PHP_ZTS ? "ZTS" : "NTS").", the cell asked for the other".PHP_EOL); exit(1); }
             echo "PHP ", PHP_VERSION, PHP_ZTS ? " ZTS" : " NTS", PHP_EOL;'
 
-      - name: Build ext-appkit
+      # ext-avkit compiles against the headers ext-appkit installs, so appkit's headers are
+      # installed, then avkit built; both load from their build paths.
+      - name: Build ext-appkit and ext-avkit
         run: |
-          for ext in appkit; do
+          # Homebrew's PHP 8.5 has its scan directory compiled in but not created.
+          scan_dir="$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')"
+          mkdir -p "$scan_dir"
+          for ext in appkit avkit; do
             git clone --depth 1 --branch 0.11.x "https://github.com/php-io-extensions/$ext.git" "../ext-$ext"
             (cd "../ext-$ext" && phpize && ./configure "--enable-$ext" && make -j"$(sysctl -n hw.ncpu)")
-            # Homebrew's PHP 8.5 has its scan directory compiled in but not created.
-            scan_dir="$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')"
-            mkdir -p "$scan_dir"
-            echo "extension=$(cd "../ext-$ext" && pwd)/modules/$ext.so" > "$scan_dir/99-$ext.ini"
+            if [ "$ext" = appkit ]; then (cd "../ext-$ext" && sudo make install-headers); fi
+            echo "extension=$(cd "../ext-$ext" && pwd)/modules/$ext.so" > "$scan_dir/30-$ext.ini"
             php --ri "$ext" | head -3
           done
 

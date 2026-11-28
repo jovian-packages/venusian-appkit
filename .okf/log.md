@@ -2,6 +2,8 @@
 
 ## 2026-11-28
 
+* **CI**: `.github/workflows/tests.yml` builds ext-avkit after ext-appkit, both from their `0.11.x` branches, as jovian/venusian-avkit's workflow does. `require-dev` has jovian/venusian-avkit, which requires ext-avkit, so `composer update` failed on every cell with ext-avkit missing.
+
 * **Version**: 0.11.3 in composer.json, with ext-appkit `^0.11.3`; nothing else changed.
 
 ## 2026-11-27
