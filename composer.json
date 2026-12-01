@@ -32,9 +32,9 @@
     },
     "require-dev": {
         "pestphp/pest": "^4",
-        "jovian/venusian-avkit": "^0.11.0",
+        "jovian/venusian-avkit": "^0.11.4",
         "venusian/framework": "^0.11.0",
-        "venusian/topside": "^0.11.0"
+        "venusian/topside": "^0.11.4"
     },
     "suggest": {
         "jovian/venusian-avkit": "The 'avkit' video driver (appkit.video.driver): a video view plays through an AVPlayer in an AVPlayerView. Checked when the driver is made.",
