@@ -5,7 +5,7 @@ description: Pest suite against the real toolkit in a workbench of path repos; m
 resource: tests/
 tags: [appkit, pest]
 status: draft
-generated: { by: claude-opus/5.5, at: 2026-11-22T20:28:54Z }
+generated: { by: claude-opus/5.5, at: 2026-12-02T04:53:50Z }
 sources:
   - id: pest
     resource: tests/Pest.php
@@ -27,5 +27,7 @@ Workbench (never the repo root):
 3. `composer install`; `php84 vendor/bin/pest` and `zhp vendor/bin/pest`.
 
 Delete the workbench (and Pi copy) after.
+
+Canvas probe, for a person to look at: from the workbench, `zhp -d pcov.enabled=0 tests/bin/canvas-probe.php` opens a 480 × 320 window titled "Canvas probe" showing red top-left, green top-right, blue bottom-left and white bottom-right on mid gray for 20 seconds, prints what should be seen and each corner's reading by name, and exits 0 when every reading is the expected one, 1 when any is not. The pattern and the one-pixel readings are in `tests/bin/canvas-pattern.php`, shared with `CanvasTest`.
 
 [^pest]: tests/Pest.php

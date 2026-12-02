@@ -1,5 +1,17 @@
 # Log
 
+## 2026-12-02
+
+* **Revision**: `CanvasTest` has four cases, through public calls only: the driver makes the canvas; `surface()` is its size in units times its window's scale, in premultiplied BGRA; `present()` puts the corner pattern on the view (four corners read back, no gray: that byte was measured on one machine); a watched canvas posts one `CanvasResized` at its new pixel size when its window is resized, none when unwatched, none once removed. The probe's sentence drops the gray.
+
+* **Removal**: the `CanvasTest` case on a windowless canvas's scale: a canvas is never in no window, and the case told its two answers apart only on a machine with screens of two scales.
+
+* **Correction**: `CanvasTest` compares a windowless canvas's scale with AppKit's own answer for a view in no window, not with `NSScreen::mainScreen()` (the key window's screen, which earlier tests can move to a 1× screen), and puts the window on a screen of another scale when there is one, so the two answers differ in the test.
+
+* **Canvas proof**: `tests/bin/canvas-pattern.php` writes the corner pattern through ext-appkit's `CGBitmapContext` fills into memory Core Graphics allocates and reads one pixel per corner back from the layer's image; `CanvasTest` checks the five readings, and `tests/bin/canvas-probe.php` shows the pattern for 20 s, prints the readings by corner and exits non-zero on a wrong one ([testing](/runbooks/testing.md)). Mid gray 0.5 lands as 0x80. Probe run on this Mac: 960 × 640 at scale 2.0, PASS.
+
+* **Canvas**: `AppkitCanvas` (topside `TKCanvas`), mapped in the driver beside `AppkitImage` ([UI primitives](/architecture/ui-primitives.md)): pixel size and scale through `convertSizeToBacking()`, `bgra8Premultiplied`, `present()` as a direct data provider, a `CGImage` and the layer's contents, kept until the next one; a watched canvas hears its window's backing-properties and screen notifications. Needs ext-appkit's `NSWindowDidChangeBackingPropertiesNotification` / `NSWindowDidChangeScreenNotification` and, in its tests, `CGBitmapContext::getData()`. Its window's NSWindow exists from before the canvas is made until after it is removed, so the window observers are added whenever watching starts, once (a second set is never added), and removed on release. Pinned by `tests/Integration/CanvasTest.php`; the suite 322 passed on Homebrew PHP 8.4 NTS and ZTS from a workbench copy.
+
 ## 2026-11-28
 
 * **CI**: `.github/workflows/tests.yml` builds ext-avkit after ext-appkit, both from their `0.11.x` branches, as jovian/venusian-avkit's workflow does. `require-dev` has jovian/venusian-avkit, which requires ext-avkit, so `composer update` failed on every cell with ext-avkit missing.

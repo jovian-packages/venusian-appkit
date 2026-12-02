@@ -64,6 +64,8 @@ use Surface\Contracts\Toolkits\UI\TKSegmentedControl;
 use Jovian\Toolkits\Appkit\UI\AppkitSegmentedControl;
 use Surface\Contracts\Toolkits\UI\TKImage;
 use Jovian\Toolkits\Appkit\UI\AppkitImage;
+use Surface\Contracts\Toolkits\UI\TKCanvas;
+use Jovian\Toolkits\Appkit\UI\AppkitCanvas;
 use Surface\Contracts\Toolkits\UI\TKOverlay;
 use Jovian\Toolkits\Appkit\UI\AppkitOverlay;
 use Surface\Contracts\Toolkits\UI\TKWebView;
@@ -99,6 +101,7 @@ class AppkitAdapterDriver extends ToolkitAdapterDriver
         TKToggleButton::class => AppkitToggleButton::class,
         TKSegmentedControl::class => AppkitSegmentedControl::class,
         TKImage::class => AppkitImage::class,
+        TKCanvas::class => AppkitCanvas::class,
         TKScrollView::class => AppkitScrollView::class,
         TKTabView::class => AppkitTabView::class,
         TKSplitView::class => AppkitSplitView::class,

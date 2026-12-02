@@ -5,7 +5,7 @@ description: The AppKit column, row, fixed, label, button, check box, switch and
 resource: src/UI/
 tags: [appkit, primitives]
 status: draft
-generated: { by: claude-opus/5.5, at: 2026-11-27T00:40:00Z }
+generated: { by: claude-opus/5.5, at: 2026-12-02T04:44:28Z }
 sources:
   - id: native
     resource: src/UI/Concerns/AppkitNative.php
@@ -46,6 +46,7 @@ Each extends Topside's class (`TKColumn`, `TKRow`, `TKFixed`, `TKFlow`, `TKLabel
 | `AppkitToggleButton` | push-on, push-off `NSButton` |
 | `AppkitSegmentedControl` | `NSSegmentedControl`, select-one |
 | `AppkitImage` | layer-backed view (`NSImageView` cannot cover); natural size at priority 485, a FIT height set again as the width changes (no aspect constraint is bound) |
+| `AppkitCanvas` | layer-backed view that is also a target (topside `TKCanvas`): pixel size = `convertSizeToBacking()` of its frame, scale = `convertSizeToBacking()` of 1×1 (both the main screen's factor while the view is in no window), format `bgra8Premultiplied`. `present()`: `CGDataProvider::createDirect()` over the memory, `CGImage::create()` (`kCGImageAlphaPremultipliedFirst \| kCGBitmapByteOrder32Little`, sRGB), the layer's contents scale and contents (gravity `kCAGravityResize`); provider, image and memory kept until the next `present()`. While its size is watched it also observes its window's `NSWindowDidChangeBackingPropertiesNotification` and `NSWindowDidChangeScreenNotification` and calls `sizeChanged()`: a change of scale alone moves no frame |
 | `AppkitScrollView` | `NSScrollView`; a scroll is the clip view's bounds changing (`NSViewBoundsDidChangeNotification`), the position its bounds against the document's frame, both in the clip view's coordinates (the pinned document's frame does not start at zero there, and a clip view that is not flipped counts from the bottom); the document pinned to the clip view's top, at least its size along what scrolls |
 | `AppkitTabView` | `NSTabView`, pages pinned inside their items; kept at least strip and largest page at priority 488; a disabled one refuses the click in `shouldSelectTabViewItem` |
 | `AppkitSplitView` | `NSSplitView`; the divider is a width or height constraint at 489 (under Auto Layout `setPositionOfDividerAtIndex` lasts only until the next layout), updated through a drag |
