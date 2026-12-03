@@ -12,7 +12,7 @@ class AppkitSession extends ToolkitSession
 {
     protected function bootstrapToolkitLibrary(): void
     {
-        $this->application = new Appkit()
+        $this->application = $this->app->make('appkit.application')
             ->setDelegate()
             ->finishLaunching();
     }

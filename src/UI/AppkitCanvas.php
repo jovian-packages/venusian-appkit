@@ -5,16 +5,14 @@ namespace Jovian\Toolkits\Appkit\UI;
 use NSRect;
 use NSSize;
 use NSView;
-use CGImage;
 use NSObject;
 use WeakReference;
-use CGColorSpace;
-use CGDataProvider;
 use NSNotificationCenter;
 use Surface\Engines\PixelMemory;
 use Surface\NutsAndBolts\FormatSpec;
 use Surface\Toolkits\UI\TKCanvas;
 use Jovian\Toolkits\Appkit\AppkitWindow;
+use Jovian\Toolkits\Appkit\Concerns\ShowsMemoryOnLayer;
 use Jovian\Toolkits\Appkit\UI\Concerns\AppkitNative;
 use Jovian\Toolkits\Appkit\UI\Concerns\TakesInputFromAbove;
 
@@ -36,10 +34,7 @@ class AppkitCanvas extends TKCanvas
         applyWatchSize as private watchFrame;
     }
     use TakesInputFromAbove;
-
-    private ?CGDataProvider $provider = null;
-
-    private ?CGImage $image = null;
+    use ShowsMemoryOnLayer;
 
     /** @var list<NSObject> the window's backing-properties and screen observers, while the size is watched */
     private array $window_observers = [];
@@ -80,26 +75,7 @@ class AppkitCanvas extends TKCanvas
      */
     protected function applyMemory(PixelMemory $memory, array $rects): void
     {
-        $provider = CGDataProvider::createDirect($memory->address, $memory->stride * $memory->height);
-        $image = CGImage::create(
-            $memory->width,
-            $memory->height,
-            8,
-            32,
-            $memory->stride,
-            CGColorSpace::createWithName(kCGColorSpaceSRGB),
-            kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little,
-            $provider,
-            null,
-            false,
-            kCGRenderingIntentDefault,
-        );
-
-        $layer = $this->native()->layer();
-        $layer?->setContentsScale($this->readScale());
-        $layer?->setContents($image);
-        $this->provider = $provider;
-        $this->image = $image;
+        $this->showMemoryOnLayer($this->native()->layer(), $memory, $this->readScale());
     }
 
     /**
@@ -137,9 +113,7 @@ class AppkitCanvas extends TKCanvas
 
     protected function releaseNative(): void
     {
-        $this->native()->layer()?->setContents(null);
-        $this->image = null;
-        $this->provider = null;
+        $this->releaseLayerContents($this->native()->layer());
         $this->releaseView();
     }
 }

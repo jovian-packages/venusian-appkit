@@ -15,7 +15,7 @@ Want a Mac app that looks and acts like a Mac app? Write your view once with Top
 
 Need video? A video view plays a file or an https URL through the player you pick in config: a WKWebView by default, with more players added as drivers.
 
-Need more than widgets? A canvas lends its view to Venusian's rendering engines, so Metal, OpenGL, SDL_GPU and Vulkan draw straight into your window with no pixel passing through PHP. Staged windows give a game or a visualizer a whole window of its own, with full screen and exclusive display modes. And with HumanInput installed, the keyboard, the pointer, the wheel and your game controllers read from the same app.
+Need more than widgets? A canvas shows what one of Venusian's rendering engines draws, right in your view, with no pixel passing through PHP. And a staged window gives a game or a visualizer a whole window of its own with no toolkit in it: set `WINDOW_DRIVER=appkit` and `Windows::open('Orrery', 1024, 768)->show()` opens one, shows its draw list through your engine, and shares the one `NSApplication` with your toolkit windows.
 
 Got a Mac? That's all it takes. Venusian AppKit is macOS only; on Linux, reach for `jovian/venusian-qt`, `jovian/venusian-gtk` or `jovian/venusian-raven` and keep the same views.
 

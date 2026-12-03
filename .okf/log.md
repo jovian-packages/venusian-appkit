@@ -2,6 +2,12 @@
 
 ## 2026-12-02
 
+* **Build**: the `appkit` stager of topside's staged windows: `AppkitStager` on the one `Appkit`, `AppkitStagedWindow`, `AppkitSurfaceManager` with the `AppkitSurface` contract, and the `layer` kind on `ShowsMemoryOnLayer`; the provider registers `appkit` with `Windows::extend()` and `appkit.surfaces`; `config/appkit.php` gains `backend.stage.surface`. `composer.json` requires the windows, engines and nuts-and-bolts components; the four `suggest` lines for a canvas lending to GPU engines go, as nothing does it. [Stager](/architecture/stager.md). Run by the [runbook](/runbooks/testing.md): `tests/Integration/StagerTest.php`, 6 passed.
+
+* **Change**: `ShowsMemoryOnLayer`, the canvas's layer code as a trait the canvas and the stager's `layer` kind share; no change of behavior. `tests/Integration/CanvasTest.php`, 4 passed.
+
+* **Change**: one `Appkit` per process, the provider's singleton `appkit.application`, taken by the toolkit session in place of its own `new Appkit()`, so the stager's pump and the session's go through one dispatch with every withholder. `finishLaunching()` runs once; `connect()` and `disconnect()` are counted, `PROHIBITED` only when the last user disconnects. [Session](/architecture/session.md). Run by the [runbook](/runbooks/testing.md): `tests/Integration/SessionTest.php`, 4 passed.
+
 * **Revision**: `CanvasTest` has four cases, through public calls only: the driver makes the canvas; `surface()` is its size in units times its window's scale, in premultiplied BGRA; `present()` puts the corner pattern on the view (four corners read back, no gray: that byte was measured on one machine); a watched canvas posts one `CanvasResized` at its new pixel size when its window is resized, none when unwatched, none once removed. The probe's sentence drops the gray.
 
 * **Removal**: the `CanvasTest` case on a windowless canvas's scale: a canvas is never in no window, and the case told its two answers apart only on a machine with screens of two scales.

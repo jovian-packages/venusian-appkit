@@ -48,6 +48,12 @@ class Appkit implements Toolkit
      */
     protected array $after_dispatch = [];
 
+    /** How many users have connected and not disconnected: the session, the stager. */
+    protected int $users = 0;
+
+    /** Whether finishLaunching() has run on this application. */
+    protected bool $launched = false;
+
     public function __construct(
         protected ?NSApplication $application = null
     )
@@ -60,8 +66,14 @@ class Appkit implements Toolkit
         return $this->application;
     }
 
+    /**
+     * One more user of the application: it becomes a regular app and comes forward. The process has one Appkit, shared by
+     * the toolkit session and the stager, so each counts its own connect().
+     */
     public function connect(): void
     {
+        $this->users++;
+
         $this->application->setActivationPolicy(
             NSApplicationActivationPolicy::REGULAR
         );
@@ -69,8 +81,14 @@ class Appkit implements Toolkit
         $this->application->activateIgnoringOtherApps(true);
     }
 
+    /** One user fewer: the application leaves the Dock only when the last one disconnects. */
     public function disconnect(): void
     {
+        $this->users = max(0, $this->users - 1);
+        if ($this->users > 0) {
+            return;
+        }
+
         $this->application->setActivationPolicy(
             NSApplicationActivationPolicy::PROHIBITED
         );
@@ -89,9 +107,14 @@ class Appkit implements Toolkit
         return $this;
     }
 
+    /** Finishes launching the application, once, whoever asks first. */
     public function finishLaunching(): static
     {
-        $this->application->finishLaunching();
+        if (! $this->launched) {
+            $this->application->finishLaunching();
+            $this->launched = true;
+        }
+
         return $this;
     }
 

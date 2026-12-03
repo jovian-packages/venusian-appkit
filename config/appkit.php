@@ -17,10 +17,14 @@ return [
         | window's own space, so nothing is matched and a frame's values reach
         | the display as they are.
         |
+        | Surface: the kind of surface a staged window is made with, fixed when the
+        | window is created: "layer".
+        |
         */
 
         'stage' => [
-            'color_space' => AppkitColorSpace::SRGB
+            'color_space' => AppkitColorSpace::SRGB,
+            'surface' => env('APPKIT_SURFACE', 'layer'),
         ],
 
     ],
