@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-03
+
+* **Build**: the `metal` kind of staged window: `MetalSurface` hosts a `CAMetalLayer` in the content view and lends it through the window's `surface()`, kept at the view's size in pixels and its scale, let go before the window closes; `AppkitSurface` gains `lends()`, `lend()` and `resized()`; the manager refuses the kind without `ext-metal` (`suggest`, and built in CI). [Stager](/architecture/stager.md#the-metal-kind). Run by the [runbook](/runbooks/testing.md): `tests/Integration/StagerTest.php`, 11 passed.
+
 ## 2026-12-02
 
 * **Build**: the `appkit` stager of topside's staged windows: `AppkitStager` on the one `Appkit`, `AppkitStagedWindow`, `AppkitSurfaceManager` with the `AppkitSurface` contract, and the `layer` kind on `ShowsMemoryOnLayer`; the provider registers `appkit` with `Windows::extend()` and `appkit.surfaces`; `config/appkit.php` gains `backend.stage.surface`. `composer.json` requires the windows, engines and nuts-and-bolts components; the four `suggest` lines for a canvas lending to GPU engines go, as nothing does it. [Stager](/architecture/stager.md). Run by the [runbook](/runbooks/testing.md): `tests/Integration/StagerTest.php`, 6 passed.

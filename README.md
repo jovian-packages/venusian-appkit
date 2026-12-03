@@ -17,6 +17,8 @@ Need video? A video view plays a file or an https URL through the player you pic
 
 Need more than widgets? A canvas shows what one of Venusian's rendering engines draws, right in your view, with no pixel passing through PHP. And a staged window gives a game or a visualizer a whole window of its own with no toolkit in it: set `WINDOW_DRIVER=appkit` and `Windows::open('Orrery', 1024, 768)->show()` opens one, shows its draw list through your engine, and shares the one `NSApplication` with your toolkit windows.
 
+Drawing on the card instead? Set `APPKIT_SURFACE=metal` and the window lends a `CAMetalLayer` through its `surface()`, kept at the window's size in pixels, ready for `Gpu::target()` with the Metal GPU driver. It needs `ext-metal`, and it shows no pixel memory.
+
 Got a Mac? That's all it takes. Venusian AppKit is macOS only; on Linux, reach for `jovian/venusian-qt`, `jovian/venusian-gtk` or `jovian/venusian-raven` and keep the same views.
 
 > **Built with AI assistance.** This package was developed LLM-assisted — not vibe-coded. Generated code was deliberately prompted and reviewed by a professional software engineer. See [AI-assisted development](#ai-assisted-development).

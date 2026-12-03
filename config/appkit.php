@@ -18,7 +18,8 @@ return [
         | the display as they are.
         |
         | Surface: the kind of surface a staged window is made with, fixed when the
-        | window is created: "layer".
+        | window is created: "layer" shows an engine's frame from memory; "metal"
+        | lends a CAMetalLayer to the metal GPU driver and needs ext-metal.
         |
         */
 

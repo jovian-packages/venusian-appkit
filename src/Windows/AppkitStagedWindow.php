@@ -12,8 +12,8 @@ use Jovian\Toolkits\Appkit\Windows\Contracts\AppkitSurface;
 
 /**
  * A staged AppKit window: an NSWindow with a title bar, opened hidden. Its size is its content area in points; its pixel
- * size and scale are the content view's backing conversion; its formats and the showing of a frame are its kind of
- * surface's. Its delegate hears windowWillClose:, which closes it, and the resize, backing-properties and screen
+ * size and scale are the content view's backing conversion; its formats, the showing of a frame and the place it lends
+ * are its kind of surface's. Its delegate hears windowWillClose:, which closes it, and the resize, backing-properties and screen
  * changes, which call sizeChanged().
  */
 class AppkitStagedWindow extends StagedWindow
@@ -131,6 +131,26 @@ class AppkitStagedWindow extends StagedWindow
     protected function readFormats(): array
     {
         return $this->surface->formats();
+    }
+
+    protected function readLends(): array
+    {
+        return $this->surface->lends();
+    }
+
+    protected function lendPlace(string $form): object
+    {
+        return $this->surface->lend($form);
+    }
+
+    /** The kind sizes its place first, so a draw this brings on finds it at the window's size. */
+    protected function sizeChanged(): void
+    {
+        if (! is_null($this->native)) {
+            $this->surface->resized();
+        }
+
+        parent::sizeChanged();
     }
 
     protected function applyMemory(PixelMemory $memory, array $rects): void

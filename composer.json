@@ -40,6 +40,7 @@
         "venusian/topside": "^0.11.4"
     },
     "suggest": {
+        "ext-metal": "The 'metal' kind of staged window (appkit.backend.stage.surface): its CAMetalLayer. Checked when the kind is made.",
         "jovian/venusian-avkit": "The 'avkit' video driver (appkit.video.driver): a video view plays through an AVPlayer in an AVPlayerView. Checked when the driver is made."
     },
     "autoload": {

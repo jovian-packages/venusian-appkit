@@ -3,10 +3,11 @@
 namespace Jovian\Toolkits\Appkit\Windows\Surfaces;
 
 use Voyager\NutsAndBolts\Manager;
+use Jovian\Toolkits\Appkit\Windows\AppkitStagerException;
 use Jovian\Toolkits\Appkit\Windows\Contracts\AppkitSurface;
 
 /**
- * The kinds of surface a staged AppKit window is made with: 'layer'; the default is the one appkit.backend.stage.surface
+ * The kinds of surface a staged AppKit window is made with: 'layer' and 'metal'; the default is the one appkit.backend.stage.surface
  * names. Each window gets a surface of its own, so surface() makes a new one each time and keeps none.
  */
 class AppkitSurfaceManager extends Manager
@@ -25,5 +26,15 @@ class AppkitSurfaceManager extends Manager
     protected function createLayerDriver(): AppkitSurface
     {
         return new LayerSurface();
+    }
+
+    /** @throws AppkitStagerException Without ext-metal. */
+    protected function createMetalDriver(): AppkitSurface
+    {
+        if (! extension_loaded('metal')) {
+            throw AppkitStagerException::metalMissing();
+        }
+
+        return new MetalSurface();
     }
 }

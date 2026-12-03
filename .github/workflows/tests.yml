@@ -40,13 +40,13 @@ jobs:
             echo "PHP ", PHP_VERSION, PHP_ZTS ? " ZTS" : " NTS", PHP_EOL;'
 
       # ext-avkit compiles against the headers ext-appkit installs, so appkit's headers are
-      # installed, then avkit built; both load from their build paths.
-      - name: Build ext-appkit and ext-avkit
+      # installed, then avkit and metal built; all load from their build paths.
+      - name: Build ext-appkit, ext-avkit and ext-metal
         run: |
           # Homebrew's PHP 8.5 has its scan directory compiled in but not created.
           scan_dir="$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')"
           mkdir -p "$scan_dir"
-          for ext in appkit avkit; do
+          for ext in appkit avkit metal; do
             git clone --depth 1 --branch 0.11.x "https://github.com/php-io-extensions/$ext.git" "../ext-$ext"
             (cd "../ext-$ext" && phpize && ./configure "--enable-$ext" && make -j"$(sysctl -n hw.ncpu)")
             if [ "$ext" = appkit ]; then (cd "../ext-$ext" && sudo make install-headers); fi

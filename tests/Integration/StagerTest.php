@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Surface\Windows\Windows;
 use Surface\NutsAndBolts\FormatSpec;
 use Surface\Contracts\Windows\StagedWindow;
+use Surface\Contracts\Engines\EngineException;
 use Surface\Contracts\Windows\WindowException;
 use Jovian\Toolkits\Appkit\Windows\AppkitStager;
 use Jovian\Toolkits\Appkit\Windows\AppkitStagedWindow;
@@ -74,3 +75,67 @@ describe('a layer window', function (): void {
             ->and(fn () => $this->window->show())->toThrow(WindowException::class, "The window 'Orrery' is closed.");
     });
 });
+
+// The 'metal' kind makes its CAMetalLayer with ext-metal: without it these are skipped by name.
+describe('a metal window', function (): void {
+    beforeEach(function (): void {
+        config(['appkit.backend.stage.surface' => 'metal']);
+        $this->window = Windows::open('Orrery', 320, 240);
+    });
+
+    afterEach(function (): void {
+        $this->window->close();
+        config(['appkit.backend.stage.surface' => 'layer']);
+    });
+
+    it('lends a CAMetalLayer and shows no pixel memory', function (): void {
+        $surface = $this->window->surface();
+
+        expect($surface->lends())->toBe([CAMetalLayer::class])
+            ->and($surface->formats())->toBe([])
+            ->and($surface->lend(CAMetalLayer::class))->toBeInstanceOf(CAMetalLayer::class);
+    });
+
+    it('lends the same layer each time, the one its content view hosts', function (): void {
+        $layer = $this->window->surface()->lend(CAMetalLayer::class);
+
+        expect($this->window->surface()->lend(CAMetalLayer::class))->toBe($layer)
+            ->and($this->window->native()->contentView()->layer()->pointer())->toBe($layer->pointer());
+    });
+
+    it('keeps the layer at the window\'s size in pixels and its scale, a resize included', function (): void {
+        $layer = $this->window->surface()->lend(CAMetalLayer::class);
+        $sized = function () use ($layer): array {
+            $surface = $this->window->surface();
+            $drawable = $layer->drawableSize();
+
+            return [[(int) $drawable->width, (int) $drawable->height], $layer->contentsScale(), $surface->size(), $surface->scale()];
+        };
+
+        [$drawable, $contents, $pixels, $scale] = $sized();
+        expect($drawable)->toBe($pixels)->and($contents)->toBe($scale);
+
+        $this->window->resize(400, 300);
+
+        [$drawable, $contents, $pixels, $scale] = $sized();
+        expect($this->window->size())->toBe([400, 300])
+            ->and($drawable)->toBe($pixels)
+            ->and($contents)->toBe($scale);
+    });
+
+    it('refuses a form it does not lend, by name', function (): void {
+        expect(fn () => $this->window->surface()->lend(CALayer::class))
+            ->toThrow(EngineException::class, 'This surface does not lend its place as CALayer. It lends: CAMetalLayer.');
+    });
+
+    it('lets the layer go before the window closes, and lends nothing after', function (): void {
+        $surface = $this->window->surface();
+        $layer = $surface->lend(CAMetalLayer::class);
+        $view = $this->window->native()->contentView();
+
+        $this->window->close();
+
+        expect($view->layer()?->pointer())->not->toBe($layer->pointer())
+            ->and(fn () => $surface->lend(CAMetalLayer::class))->toThrow(WindowException::class, "The window 'Orrery' is closed.");
+    });
+})->skip(! extension_loaded('metal'), 'ext-metal is not loaded');

@@ -7,6 +7,7 @@ use NSView;
 use NSWindow;
 use Surface\Engines\PixelMemory;
 use Surface\NutsAndBolts\FormatSpec;
+use Surface\Contracts\Engines\EngineException;
 use Jovian\Toolkits\Appkit\Concerns\ShowsMemoryOnLayer;
 use Jovian\Toolkits\Appkit\Windows\Contracts\AppkitSurface;
 
@@ -37,6 +38,19 @@ class LayerSurface implements AppkitSurface
     {
         $this->showMemoryOnLayer($this->view->layer(), $memory, $this->view->convertSizeToBacking(new NSSize(1.0, 1.0))->width);
     }
+
+    public function lends(): array
+    {
+        return [];
+    }
+
+    public function lend(string $form): object
+    {
+        throw EngineException::notLent($form, []);
+    }
+
+    /** AppKit sizes the view's layer with the view, and each show sets the contents at the backing scale of that moment. */
+    public function resized(): void {}
 
     public function release(): void
     {
